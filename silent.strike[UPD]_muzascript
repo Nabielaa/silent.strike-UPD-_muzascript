@@ -1,0 +1,472 @@
+-- MUZASCRIPT | Silent Strike Safe ESP + Map Lock Confirm
+
+-- Delta Executor Android
+
+if _G.MUZASCRIPT_RUNNING then
+
+	warn("MUZASCRIPT already running")	return
+
+end
+
+_G.MUZASCRIPT_RUNNING = true
+
+local TARGET_PLACE_ID = 102679481592229
+
+local Players = game:GetService("Players")
+
+local TeleportService = game:GetService("TeleportService")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- =====================
+
+-- MAP LOCK UI CONFIRM
+
+-- =====================
+
+if game.PlaceId ~= TARGET_PLACE_ID then
+
+	local gui = Instance.new("ScreenGui", game.CoreGui)	gui.Name = "MUZA_MAPLOCK"
+
+	local frame = Instance.new("Frame", gui)
+
+	frame.Size = UDim2.new(0, 320, 0, 160)
+
+	frame.Position = UDim2.new(0.5, -160, 0.5, -80)
+
+	frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+	frame.BorderSizePixel = 0
+
+	local title = Instance.new("TextLabel", frame)
+
+	title.Size = UDim2.new(1,0,0,35)
+
+	title.BackgroundColor3 = Color3.fromRGB(35,35,35)
+
+	title.Text = "MUZASCRIPT MAP LOCK"
+
+	title.TextColor3 = Color3.new(1,1,1)
+
+	title.Font = Enum.Font.SourceSansBold
+
+	title.TextSize = 16
+
+	title.BorderSizePixel = 0
+
+	local desc = Instance.new("TextLabel", frame)
+
+	desc.Size = UDim2.new(0.9,0,0,50)
+
+	desc.Position = UDim2.new(0.05,0,0.3,0)
+
+	desc.BackgroundTransparency = 1
+
+	desc.TextWrapped = true
+
+	desc.Text = "Script ini hanya bisa digunakan di map Silent Strike.\nPergi ke map Silent Strike sekarang?"
+
+	desc.TextColor3 = Color3.fromRGB(200,200,200)
+
+	desc.Font = Enum.Font.SourceSans
+
+	desc.TextSize = 14
+
+	local yes = Instance.new("TextButton", frame)
+
+	yes.Size = UDim2.new(0.4,0,0,35)
+
+	yes.Position = UDim2.new(0.08,0,0.7,0)
+
+	yes.Text = "YES"
+
+	yes.BackgroundColor3 = Color3.fromRGB(60,120,60)
+
+	yes.TextColor3 = Color3.new(1,1,1)
+
+	yes.Font = Enum.Font.SourceSansBold
+
+	yes.TextSize = 14
+
+	yes.BorderSizePixel = 0
+
+	local no = Instance.new("TextButton", frame)
+
+	no.Size = UDim2.new(0.4,0,0,35)
+
+	no.Position = UDim2.new(0.52,0,0.7,0)
+
+	no.Text = "NO"
+
+	no.BackgroundColor3 = Color3.fromRGB(120,60,60)
+
+	no.TextColor3 = Color3.new(1,1,1)
+
+	no.Font = Enum.Font.SourceSansBold
+
+	no.TextSize = 14
+
+	no.BorderSizePixel = 0
+
+	yes.MouseButton1Click:Connect(function()
+
+		TeleportService:Teleport(TARGET_PLACE_ID, LocalPlayer)
+
+	end)
+
+	no.MouseButton1Click:Connect(function()
+
+		gui:Destroy()
+
+	end)
+
+	return
+
+end
+
+pcall(function()
+
+	game.CoreGui:FindFirstChild("MUZA_MAPLOCK"):Destroy()	game.CoreGui:FindFirstChild("ScreenGui"):Destroy()
+
+end)
+
+-- =====================
+
+-- EXECUTE NOTIFICATION
+
+-- =====================
+
+pcall(function()
+
+	game:GetService("StarterGui"):SetCore("SendNotification",{		Title = "muzascript",
+
+		Text = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name,
+
+		Duration = 5
+
+	})
+
+end)
+
+-- =====================
+
+-- STATE (SAFE DEFAULT)
+
+-- =====================
+
+local ESP_ENABLED = false
+
+local VISIBLE_ENABLED = false
+
+local UI_OPEN = true
+
+-- =====================
+
+-- SERVICES
+
+-- =====================
+
+local Players = game:GetService("Players")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- =====================
+
+-- VISIBILITY
+
+-- =====================
+
+local function setVisible(char, visible)
+
+	for _, v in pairs(char:GetDescendants()) do
+
+		if v:IsA("BasePart") then
+
+			v.Transparency = visible and 0 or 1
+
+			v.LocalTransparencyModifier = visible and 0 or 1
+
+		elseif v:IsA("Decal") then
+
+			v.Transparency = visible and 0 or 1
+
+		end
+
+	end
+
+end
+
+-- =====================
+
+-- ESP
+
+-- =====================
+
+local function addESP(char)
+
+	if char:FindFirstChild("MUZA_ESP") then return end
+
+	local h = Instance.new("Highlight")
+
+	h.Name = "MUZA_ESP"
+
+	h.FillColor = Color3.fromRGB(255,0,0)
+
+	h.OutlineColor = Color3.fromRGB(255,255,255)
+
+	h.FillTransparency = 0.45
+
+	h.OutlineTransparency = 0
+
+	h.Adornee = char
+
+	h.Parent = char
+
+end
+
+local function removeESP(char)
+
+	if char:FindFirstChild("MUZA_ESP") then
+
+		char.MUZA_ESP:Destroy()
+
+	end
+
+end
+
+-- =====================
+
+-- PLAYER LOOP
+
+-- =====================
+
+task.spawn(function()
+
+	while task.wait(0.15) do
+
+		for _, p in pairs(Players:GetPlayers()) do
+
+			if p ~= LocalPlayer and p.Character then
+
+				setVisible(p.Character, VISIBLE_ENABLED)
+
+				if ESP_ENABLED then
+
+					addESP(p.Character)
+
+				else
+
+					removeESP(p.Character)
+
+				end
+
+			end
+
+		end
+
+	end
+
+end)
+
+-- =====================
+
+-- UI MAIN
+
+-- =====================
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "MUZASCRIPT_UI"
+
+local openBtn = Instance.new("TextButton", gui)
+
+openBtn.Size = UDim2.new(0,45,0,45)
+
+openBtn.Position = UDim2.new(0,15,0.5,-22)
+
+openBtn.Text = "≡"
+
+openBtn.TextSize = 22
+
+openBtn.Font = Enum.Font.SourceSansBold
+
+openBtn.TextColor3 = Color3.new(1,1,1)
+
+openBtn.BackgroundColor3 = Color3.fromRGB(35,35,35)
+
+openBtn.Visible = false
+
+openBtn.Active = true
+
+openBtn.Draggable = true
+
+openBtn.BorderSizePixel = 0
+
+local frame = Instance.new("Frame", gui)
+
+frame.Size = UDim2.new(0,260,0,210)
+
+frame.Position = UDim2.new(0.5,-130,0.5,-105)
+
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+frame.Active = true
+
+frame.Draggable = true
+
+frame.BorderSizePixel = 0
+
+local header = Instance.new("TextLabel", frame)
+
+local minimize = Instance.new("TextButton", frame)
+
+minimize.Size = UDim2.new(0,25,0,25)
+
+minimize.Position = UDim2.new(1,-55,0,2)
+
+minimize.Text = "–"
+
+minimize.TextColor3 = Color3.new(1,1,1)
+
+minimize.BackgroundTransparency = 1
+
+minimize.Font = Enum.Font.SourceSansBold
+
+minimize.TextSize = 18
+
+local close = Instance.new("TextButton", frame)
+
+close.Size = UDim2.new(0,25,0,25)
+
+close.Position = UDim2.new(1,-28,0,2)
+
+close.Text = "X"
+
+close.TextColor3 = Color3.fromRGB(255,80,80)
+
+close.BackgroundTransparency = 1
+
+close.Font = Enum.Font.SourceSansBold
+
+close.TextSize = 14
+
+header.Size = UDim2.new(1,0,0,30)
+
+header.BackgroundColor3 = Color3.fromRGB(35,35,35)
+
+header.Text = "Silent Strike | muzascript"
+
+header.TextColor3 = Color3.new(1,1,1)
+
+header.Font = Enum.Font.SourceSansBold
+
+header.TextSize = 14
+
+header.BorderSizePixel = 0
+
+local visBtn = Instance.new("TextButton", frame)
+
+visBtn.Size = UDim2.new(0.85,0,0,35)
+
+visBtn.Position = UDim2.new(0.075,0,0.35,0)
+
+visBtn.Text = "VISIBLE : OFF"
+
+visBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+
+visBtn.TextColor3 = Color3.new(1,1,1)
+
+visBtn.Font = Enum.Font.SourceSansBold
+
+visBtn.TextSize = 15
+
+visBtn.BorderSizePixel = 0
+
+local espBtn = Instance.new("TextButton", frame)
+
+espBtn.Size = UDim2.new(0.85,0,0,35)
+
+espBtn.Position = UDim2.new(0.075,0,0.58,0)
+
+espBtn.Text = "ESP : OFF"
+
+espBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+
+espBtn.TextColor3 = Color3.new(1,1,1)
+
+espBtn.Font = Enum.Font.SourceSansBold
+
+espBtn.TextSize = 15
+
+espBtn.BorderSizePixel = 0
+
+local footer = Instance.new("TextLabel", frame)
+
+footer.Size = UDim2.new(1,0,0,25)
+
+footer.Position = UDim2.new(0,0,1,-25)
+
+footer.BackgroundColor3 = Color3.fromRGB(35,35,35)
+
+footer.Text = "muzascript"
+
+footer.TextColor3 = Color3.fromRGB(180,180,180)
+
+footer.Font = Enum.Font.SourceSans
+
+footer.TextSize = 12
+
+footer.BorderSizePixel = 0
+
+-- =====================
+
+-- BUTTON LOGIC
+
+-- =====================
+
+visBtn.MouseButton1Click:Connect(function()
+
+	VISIBLE_ENABLED = not VISIBLE_ENABLED
+
+	visBtn.Text = VISIBLE_ENABLED and "VISIBLE : ON" or "VISIBLE : OFF"
+
+end)
+
+espBtn.MouseButton1Click:Connect(function()
+
+	ESP_ENABLED = not ESP_ENABLED
+
+	espBtn.Text = ESP_ENABLED and "ESP : ON" or "ESP : OFF"
+
+end)
+
+-- =====================
+
+-- MINIMIZE & CLOSE LOGIC
+
+-- =====================
+
+  
+
+  openBtn.MouseButton1Click:Connect(function()
+
+	frame.Visible = true
+
+	openBtn.Visible = false
+
+end)
+
+minimize.MouseButton1Click:Connect(function()
+
+	frame.Visible = false
+
+    openBtn.Visible = true
+
+                                   end)
+
+close.MouseButton1Click:Connect(function()
+
+	gui:Destroy()
+
+end)
+
+print("✔ MUZASCRIPT SAFE MODE ACTIVE")
