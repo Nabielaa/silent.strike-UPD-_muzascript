@@ -10,7 +10,7 @@ end
 
 _G.MUZASCRIPT_RUNNING = true
 
-local TARGET_PLACE_ID = 102679481592229
+local TARGET_PLACE_ID = 112263366972520
 
 local Players = game:GetService("Players")
 
